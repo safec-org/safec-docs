@@ -176,13 +176,11 @@ void add(int k) {
 ## 스코프 기반 Spawn {#scoped-spawn}
 
 `spawn_scoped(fn, arg)`는 `spawn`과 같은 시그니처를 가진 컴파일러 내장 함수로,
-시작한 함수가 반환하기 전에 join되는 스레드를 위한 것입니다. 컴파일러는 그
-함수의 모든 출구 경로에 join을 생성하며(호출 위치에 작성한 `defer`와 같은 순서),
-명시적인 `join(h)`가 더 일찍 올 수도 있습니다. 그래서 인자가 **지역 변수**를
-가리킬 수 있습니다.
+시작한 블록의 끝에서 join되는 스레드를 위한 것입니다. 명시적인 `join(h)`가 더
+일찍 올 수도 있습니다. 그래서 인자가 **지역 변수**를 가리킬 수 있습니다.
 
 - 가변 참조는 값을 스레드에 넘겨줍니다(타입은 Send여야 함). 시작한 스레드는
-  `join(h)`까지 그 값을 건드릴 수 없습니다;
+  `join(h)`나 블록의 끝에서 스레드가 join될 때까지 그 값을 건드릴 수 없습니다;
 - const 참조는 읽기용으로 공유합니다(타입은 Sync여야 함);
 - 스레드가 join될 때 지역 변수가 아직 존재해야 합니다.
 
@@ -201,6 +199,53 @@ void example() {
     c.n = c.n + 1;     // OK: 스레드가 끝남
 }
 ```
+
+### join되는 위치 {#scoped-join}
+
+컴파일러는 제어가 스레드를 감싼 블록을 벗어나는 모든 곳에서 스레드를 join합니다.
+블록의 끝, 그리고 블록을 벗어나는 `break`, `continue`, `goto`, `return`, 실패한
+`try`가 그런 곳입니다. 시작된 스레드는 정확히 한 번씩 join됩니다. 실행되지 않은
+분기의 스레드나 `join(h)`로 이미 join한 스레드는 다시 join되지 않으며, 루프는 다음
+반복을 시작하기 전에 각 반복의 스레드를 join합니다.
+
+```c
+void each(&Counter total) {
+    for (int i = 0; i < 3; i = i + 1) {
+        struct Counter c; c.n = i;
+        spawn_scoped(work, &c);
+        if (i == 1) continue;     // 여기서도 join됨
+    }                             // 각 반복의 끝에서 join됨
+
+    struct Counter d; d.n = 0;
+    {
+        spawn_scoped(work, &d);
+    }                             // 여기서 join됨
+    total.n = d.n;                // OK: 'd'를 다시 쓸 수 있음
+}
+```
+
+여기서 블록은 가장 가까운 `{ }`, 루프 본문, `switch`의 case, `match`의 arm입니다.
+중괄호 없는 `if`의 본문은 그 `if`를 감싼 블록에 속합니다. 한 블록의 join과
+[`defer`](/ko/reference/control-flow#defer)는 함께 최신 것부터 실행되므로,
+`spawn_scoped`보다 앞에 작성한 `defer`는 join 다음에 실행됩니다.
+
+`unsafe { }`도 블록이므로, 그 안에서 시작한 스레드는 그 블록이 끝나는 곳에서
+join됩니다. 스레드를 계속 실행시키려면 함께 실행할 코드를 같은 `unsafe { }` 안에
+두십시오. 블록이 끝난 뒤의 `join(h)`는 스레드를 두 번 join하게 되므로 오류입니다.
+
+```c
+void late() {
+    long long h = 0;
+    unsafe { h = spawn_scoped(work, null); }   // 여기서 join됨
+    // join(h);   // ERROR: this thread was already joined, where the block that started it ... ended
+}
+```
+
+컴파일러는 `h`가 어떤 스레드인지 알 수 있을 때 이 오류를 보고합니다. 복사하거나,
+전역 변수에 저장하거나, 다른 함수를 거친 핸들은 추적하지 않습니다.
+
+루프의 조건식이나 증감식에 쓴 `spawn_scoped`도 오류입니다. 각 스레드를 join할
+블록의 끝이 없기 때문입니다. 루프 본문에서 시작하십시오.
 
 ## 채널 {#channels}
 

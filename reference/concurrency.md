@@ -176,13 +176,13 @@ See [Thread Safety](/reference/threads#mutex).
 ## Scoped Spawn {#scoped-spawn}
 
 `spawn_scoped(fn, arg)` is a compiler built-in with the same signature as
-`spawn`, for threads that are joined before the function that started them
-returns: the compiler emits a join on every exit path of that function
-(ordered like a `defer` written at the call), and an explicit `join(h)` may
-come earlier. Because of that, its argument may refer to a **local**:
+`spawn`, for threads that are joined at the end of the block that started
+them. An explicit `join(h)` may come earlier. Because of that, its argument
+may refer to a **local**:
 
 - a mutable reference hands the value to the thread (its type must be Send),
-  and the starting thread may not touch it until `join(h)`;
+  and the starting thread may not touch it until the thread is joined, by
+  `join(h)` or at the end of the block;
 - a const reference shares it for reading (its type must be Sync);
 - the local must still exist when the thread is joined.
 
@@ -201,6 +201,55 @@ void example() {
     c.n = c.n + 1;     // OK: the thread is done
 }
 ```
+
+### Where the Join Happens {#scoped-join}
+
+The compiler joins the thread wherever control leaves the enclosing block: at
+its end, and on a `break`, `continue`, `goto`, `return` or failing `try` that
+leaves it. Each thread that was started is joined exactly once. One in a
+branch that wasn't taken, or one that `join(h)` already joined, is not joined
+again, and a loop joins each iteration's thread before the next one starts.
+
+```c
+void each(&Counter total) {
+    for (int i = 0; i < 3; i = i + 1) {
+        struct Counter c; c.n = i;
+        spawn_scoped(work, &c);
+        if (i == 1) continue;     // joined here too
+    }                             // joined at the end of each iteration
+
+    struct Counter d; d.n = 0;
+    {
+        spawn_scoped(work, &d);
+    }                             // joined here
+    total.n = d.n;                // OK: 'd' is back
+}
+```
+
+The block is the nearest `{ }`, loop body, `switch` case or `match` arm. The
+body of an `if` without braces belongs to the block around the `if`. Joins and
+[`defer`](/reference/control-flow#defer)s in a block run together, newest
+first, so a `defer` written before the `spawn_scoped` runs after the join.
+
+An `unsafe { }` is a block too, so a thread started in one is joined where it
+ends. To let the thread run on, put the code that runs beside it in the same
+`unsafe { }`. Calling `join(h)` after the block is an error, because it would
+join the thread twice:
+
+```c
+void late() {
+    long long h = 0;
+    unsafe { h = spawn_scoped(work, null); }   // joined here
+    // join(h);   // ERROR: this thread was already joined, where the block that started it ... ended
+}
+```
+
+The compiler reports this where it can see which thread `h` is. It doesn't
+follow a handle that was copied, stored in a global or passed through another
+function.
+
+`spawn_scoped` in a loop's condition or increment is an error as well, since
+no block ends there to join each thread: start it in the loop's body.
 
 ## Channels {#channels}
 
