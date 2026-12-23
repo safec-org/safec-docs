@@ -188,7 +188,7 @@ Case 값은 (선택적으로 부호가 반전된) 리터럴 정수 또는 문자
 
 ## Defer {#defer}
 
-`defer`는 감싸는 스코프가 종료될 때 실행되도록 문장을 예약하며, LIFO(후입선출) 순서로 실행됩니다. 리소스 정리에 이상적입니다.
+`defer`는 감싸는 블록이 종료될 때 실행되도록 문장을 예약하며, LIFO(후입선출) 순서로 실행됩니다. 리소스 정리에 이상적입니다.
 
 ```c
 void process_file(const &char path) {
@@ -202,7 +202,36 @@ void process_file(const &char path) {
 }   // free(buf) runs first, then fclose(f)
 ```
 
-지연된 문장은 스코프가 정상 흐름, `return`, 또는 조기 종료 중 어떤 방식으로 종료되든 관계없이 실행됩니다.
+지연된 문장은 블록이 어떻게 종료되든 실행됩니다. 블록 끝에 도달하든, `break`, `continue`, `goto`, `return`이나 실패한 [`try`](#try-operator)로 블록을 벗어나든 마찬가지입니다.
+
+### 블록과 루프 {#defer-blocks}
+
+`defer`는 함수가 아니라 자신이 쓰인 블록에 속합니다. 실행이 그 `defer`에 도달한 경우에만 실행되며, 루프 안에서는 매 반복이 끝날 때마다 실행됩니다.
+
+```c
+void read_all(int n) {
+    for (int i = 0; i < n; i = i + 1) {
+        int fd = open_part(i);
+        if (fd < 0) continue;          // 이번 반복에서는 아직 예약된 것이 없음
+        defer close(fd);               // 이번 반복이 끝날 때 실행됨
+        if (!use_part(fd)) break;      // fd를 닫은 뒤 루프를 벗어남
+    }
+}
+```
+
+함수가 끝날 때 정리하려면 `defer`를 함수의 블록에 직접 쓰고 조건을 그 안에 넣으십시오.
+
+```c
+int fd = 0;
+if (path_given) fd = open_file();
+defer { if (path_given) close(fd); }   // 함수가 종료될 때 실행됨
+```
+
+제대로 동작할 수 없는 `defer`는 컴파일러가 거부합니다.
+
+- `if`, `else`, 루프, match 갈래의 본문 전체가 `defer`인 경우(`if (c) defer f();`): 그 블록이 곧바로 끝나 버립니다. 함께 다룰 코드와 같이 중괄호로 묶으십시오;
+- 본문에 `return`, `goto`, `try`가 있거나, 본문을 벗어나는 `break`나 `continue`가 있는 경우;
+- `goto`가 `defer`를 건너뛰어, 그 `defer`가 유효한 위치의 레이블로 가는 경우.
 
 ### 다중 Defer {#multiple-defers}
 
@@ -258,6 +287,9 @@ void example() {
 실행하지만 `errdefer`는 건너뜁니다. 이름 그대로입니다. `try`로 전파되는
 실패 종료는 둘 다 실행합니다: 일반적인 정리(`defer`)는 여전히 자신의
 몫을 해야 하고, 여기에 등록된 오류 전용 정리(`errdefer`)까지 더해집니다.
+`defer`처럼 `errdefer`도 자신이 쓰인 블록에 속합니다. 그 블록이나 그 안에
+중첩된 블록에서 실패한 `try`에는 실행되지만, 블록이 끝난 뒤의 `try`에는
+실행되지 않습니다.
 
 ## 레이블이 붙은 Break와 Continue {#labeled-break-and-continue}
 

@@ -214,7 +214,7 @@ Acquire or release the mutex. `mutex_lock` blocks if the mutex is held by anothe
 
 Attempt to acquire the mutex without blocking. Returns 0 if the lock was acquired, non-zero if busy.
 
-Don't re-lock a mutex the calling thread already holds: on Windows (a `CRITICAL_SECTION`) that succeeds, while a default POSIX mutex deadlocks in `mutex_lock` and reports busy from `mutex_trylock`.
+Don't re-lock a mutex the calling thread already holds: `mutex_trylock` reports busy, and `mutex_lock` deadlocks with a default POSIX mutex but succeeds on Windows (a `CRITICAL_SECTION`).
 
 ## Condition Variable {#condition-variable}
 

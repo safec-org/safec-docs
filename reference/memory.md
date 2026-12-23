@@ -547,7 +547,7 @@ not its text order — two cases worth knowing:
 
 The same holds for `switch` fallthrough, `match`, `?:`, `&&`/`||`,
 `break`/`continue`/`goto`/`return`/`try`, and `defer`/`errdefer` (which
-run at each return), and for heap frees as well as arena resets. A
+run wherever their block is left), and for heap frees as well as arena resets. A
 function that resets the region, or rewinds to a mark it was passed,
 invalidates the caller's references at the call. A
 use-after-reset or use-after-free_to it misses is a bug, up to the trust

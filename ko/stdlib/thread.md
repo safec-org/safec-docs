@@ -214,7 +214,7 @@ int mutex_unlock(&unsigned long long m);
 
 블록하지 않고 뮤텍스 획득을 시도합니다. 락을 획득했으면 0을, 사용 중이면 0이 아닌 값을 반환합니다.
 
-호출 스레드가 이미 보유한 뮤텍스를 다시 잠그면 안 됩니다: Windows(`CRITICAL_SECTION`)에서는 성공하지만, 기본 POSIX 뮤텍스는 `mutex_lock`에서 교착 상태가 되고 `mutex_trylock`에서 사용 중을 보고합니다.
+호출 스레드가 이미 보유한 뮤텍스를 다시 잠그면 안 됩니다: `mutex_trylock`은 사용 중을 보고하고, `mutex_lock`은 기본 POSIX 뮤텍스에서는 교착 상태가 되지만 Windows(`CRITICAL_SECTION`)에서는 성공합니다.
 
 ## 조건 변수 {#condition-variable}
 

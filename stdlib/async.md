@@ -316,7 +316,7 @@ Loop counters too: `for (int i = 0; ...)` around an await is an error, `for (sel
 
 **2. Number the await points once each, `1..n`.** The compiler catches duplicates, numbers above `n` and declared-but-unused points (table above).
 
-**3. `defer` runs at every suspension.** Each Pending is a `return`, and `return` runs the function's `defer`s. A `defer close(fd)` in a coroutine closes the fd the first time it waits. Clean up explicitly before `ASYNC_RETURN`, and in `drop()`.
+**3. `defer` runs at every suspension.** Each Pending is a `return`, and `return` runs every `defer` in effect. A `defer close(fd)` in a coroutine closes the fd the first time it waits. Clean up explicitly before `ASYNC_RETURN`, and in `drop()`.
 
 **4. Borrows don't survive an await.** Don't keep a reference to a local, a stack value, or an arena allocation across an await: when the coroutine resumes, the stack frame it pointed into is gone, and an arena may have been reset by then (a [region](/reference/memory) only promises its lifetime to the code running inside it). Keep owned values or indices in the state struct. Pointers *into the state struct itself* — a slice of its own buffer handed to a read future, as in `self.c.read(self.buf[0..512])` — are fine, because the struct is pinned.
 

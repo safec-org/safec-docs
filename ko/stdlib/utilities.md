@@ -318,6 +318,8 @@ void  signal_pause();                          // block until a signal arrives
 
 `signal_handle`은 성공하면 0을, 잡을 수 없는 시그널이면 -1을 반환합니다. 이전 핸들러는 돌려주지 않습니다(SafeC 함수가 아니라 C 라이브러리의 `SIG_DFL`/`SIG_IGN` 표식일 수 있기 때문입니다). 처리 방식을 되돌리려면 `signal_default` / `signal_ignore`를 쓰세요.
 
+Windows에는 `SIG_INT`, `SIG_ILL`, `SIG_ABRT`, `SIG_FPE`, `SIG_SEGV`, `SIG_TERM`만 있으며, 나머지에 대해서는 `signal_handle`과 `signal_raise`가 -1을 반환합니다. 시그널이 전달되면 핸들러가 초기화되므로 다시 설치하세요. 다른 프로세스에 대한 `signal_kill`은 그 프로세스를 끝내거나(`SIG_KILL`, `SIG_TERM`) 존재하는지 확인하는(0) 것만 할 수 있고, `signal_pause`는 반환하지 않습니다.
+
 ---
 
 ## stdckdint — 검사된 산술 {#stdckdint-checked-arithmetic}
@@ -430,7 +432,7 @@ struct TimeFields time_gmtime(long long t);         // UTC
 struct TimeFields time_localtime(long long t);
 long long time_mktime(const &TimeFields tm);        // local broken-down -> Unix seconds, -1 on error
 
-// strftime / strptime formats. time_format returns bytes written (0 on failure); time_parse returns 1 on success.
+// strftime / strptime formats. time_format returns bytes written (0 on failure); time_parse returns 1 on success (always 0 on Windows, which has no strptime).
 unsigned long time_format([]char buf, const &char fmt, const &TimeFields tm);
 int           time_parse(const &char s, const &char fmt, &TimeFields tm);
 

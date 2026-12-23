@@ -45,6 +45,7 @@ struct Pipe {
     long long write([]const unsigned char buf);
 
     // Non-blocking mode (pairs with std::Reactor — await_fd(fd, SCHED_READ/WRITE)).
+    // -1 on Windows: anonymous pipes always block.
     int  set_read_nonblocking();
     int  set_write_nonblocking();
 
