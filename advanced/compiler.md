@@ -96,6 +96,9 @@ clang input.ll -o input
 # Or in one step, via --emit-bin (see "Linking" below)
 ./build/safec input.sc --emit-bin -o input
 
+# Check only, with warnings for unused variables and unreachable statements
+./build/safec input.sc --lint
+
 # Dump the AST
 ./build/safec input.sc --dump-ast
 

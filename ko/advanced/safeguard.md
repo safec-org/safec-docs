@@ -100,8 +100,8 @@ test`는 정확히 이런 이유로 `tests/` 아래의 모든 파일을 `--compa
 ## `lint` — 정적 분석 {#lint-static-analysis}
 
 `cargo clippy`의 정신을 따라: 컴파일만으로는 확인할 수 없는 실제 문제를
-잡아냅니다. 원시 소스에 대한 휴리스틱 스캔과 `safec --dump-ast`
-자체의 미사용 변수 경고를 결합합니다. `safeguard analyze`는 `safeguard
+잡아냅니다. 원시 소스에 대한 휴리스틱 스캔과 컴파일러 자체의
+분석(`safec --lint`)을 결합합니다. `safeguard analyze`는 `safeguard
 lint`의 별칭으로 허용되며 — 둘 다 동일한 패스를 실행합니다.
 
 | 코드 | 수준 | 설명 |
@@ -109,18 +109,20 @@ lint`의 별칭으로 허용되며 — 둘 다 동일한 패스를 실행합니�
 | SA000 | error | 소스 파일을 열 수 없음 |
 | SA001 | warning | 파일에 `unsafe {}` 블록이 5개를 초과하여 포함됨 — 리팩터링 고려 |
 | SA002 | note | `alloc()`/`malloc()` 결과가 같은 줄에서 null 검사되지 않음 |
-| SA003 | warning | 미사용 변수 (`safec --dump-ast`에서 전달됨) |
+| SA003 | warning | 미사용 변수. `_`로 시작하는 이름과 소멸자가 있는 값은 제외 |
 | SA004 | warning | 빈 `unsafe {}` 블록 — 아무 효과 없음 |
 | SA005 | note | 해결되지 않은 `TODO`/`FIXME`/`XXX` 마커 |
 | SA006 | warning | `if` 조건에서 `==` 대신 `=` 사용 |
 | SA007 | warning | 같은 파일에서 중복된 `#include` |
+| SA008 | warning | 도달할 수 없는 문장 |
+| SA009 | warning | 파일이 컴파일되지 않아 SA003과 SA008을 검사하지 못함 |
 
 ### 출력 예시 {#example-output}
 
 ```
 src/driver.sc: warning [SA001] file contains 7 unsafe{} blocks — consider refactoring
 src/parser.sc:42: note [SA002] result of alloc() should be null-checked
-src/parser.sc:58: warning [SA003] warning: unused variable 'tmp'
+src/parser.sc:58: warning [SA003] unused variable 'tmp'
 safeguard: analysis complete — 3 diagnostic(s), 0 error(s)
 ```
 

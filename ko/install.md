@@ -18,7 +18,7 @@ summary: Linux, macOS, Windows에 미리 빌드된 릴리스로 SafeC 컴파일�
 brew install llvm          # clang 21 이상; Apple Xcode의 clang은 너무 오래됨
 curl -fsSL https://raw.githubusercontent.com/safec-org/SafeC/main/install.sh | bash
 ```
-Apple 실리콘(`arm64`)용 바이너리, macOS 11 Big Sur 이상.
+Apple 실리콘(`arm64`)용 바이너리, macOS 11 Big Sur 이상. 1.0.0-beta-7 이후의 릴리스에는 Intel(`x86_64`) 바이너리도 있습니다.
 :::
 ::: tab Linux
 ```bash
@@ -26,7 +26,7 @@ Apple 실리콘(`arm64`)용 바이너리, macOS 11 Big Sur 이상.
 wget https://apt.llvm.org/llvm.sh && sudo bash llvm.sh 21
 curl -fsSL https://raw.githubusercontent.com/safec-org/SafeC/main/install.sh | bash
 ```
-glibc 2.25 이상(Debian 10, Ubuntu 18.04, RHEL 8 이후)용 `x86_64` 바이너리. musl 기반 배포판(Alpine)은 릴리스 바이너리가 지원하지 않으니 소스에서 빌드하세요.
+glibc 2.25 이상(Debian 10, Ubuntu 18.04, RHEL 8 이후)용 `x86_64` 바이너리. 1.0.0-beta-7 이후의 릴리스에는 `arm64` 바이너리도 있습니다. musl 기반 배포판(Alpine)은 릴리스 바이너리가 지원하지 않으니 소스에서 빌드하세요.
 :::
 ::: tab Windows
 ```powershell
@@ -72,7 +72,7 @@ safeguard --version   # safeguard 1.0.0-beta-7
 | `install.sh` | `install.ps1` | |
 |---|---|---|
 | `--prefix=<path>` | `-Prefix <path>` | 설치 디렉터리 (기본 `~/safec`) |
-| `--version=<tag>` | `-Version <tag>` | 특정 릴리스, 예: `v1.0.0-beta-7` (기본: 프리릴리스를 포함한 최신) |
+| `--version=<tag>` | `-Version <tag>` | 특정 릴리스, 예: `v1.0.0-beta-7` (기본: 최신 정식 릴리스, 없으면 최신 프리릴리스) |
 | `--std=<sections>` | `-Std <sections>` | 설치할 미리 빌드된 std 섹션, 예: `core,collections,gui` (기본 `all`) |
 | `--std=+<sections>` | `-Std +<sections>` | 기존 설치에 섹션 추가 |
 | `--skip-env` | `-SkipEnv` | 셸 환경을 건드리지 않음 |

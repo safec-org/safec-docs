@@ -19,7 +19,7 @@ Projects, dependencies, builds, tests, formatting, linting and app bundles.
 ::: card edit
 ### [sc-lsp](#sc-lsp)
 
-Diagnostics, hover, completion and go-to-definition, from the compiler's own frontend.
+Diagnostics, hover, completion, go-to-definition, references, rename and formatting, from the compiler's own frontend.
 :::
 ::: card terminal
 ### [safec](#safec)
@@ -69,9 +69,11 @@ The [Package Manager](/advanced/safeguard) page documents every command, `Packag
 [`sc-lsp`](https://github.com/safec-org/sc-language-server) links the SafeC compiler's actual frontend (preprocessor, lexer, parser, semantic analysis, constant evaluation), so it understands every construct the compiler does and reports exactly what a build would. It analyzes `.sc`, `.h` and `.scx` files and provides:
 
 - diagnostics on open and change,
-- hover with full signatures,
-- completion of symbols and keywords,
-- go-to-definition (into std headers too),
+- hover and go-to-definition for every name: locals, parameters, fields, methods, enumerators, and into std headers,
+- find references and rename (refused, with the reason, when an edit wouldn't be safe),
+- completion of symbols, keywords, locals and members after `.` or `->`,
+- signature help,
+- formatting, the same as `safeguard format`,
 - document symbols (the outline).
 
 It reads the nearest `Package.toml` for features and the compat-preprocessor setting, and accepts `includePaths`, `target`, `defines`, `features`, `noDefaultFeatures`, `compatPreprocessor` and `provides` through `initializationOptions` (the VS Code extension's `safec.*` settings of the same names).

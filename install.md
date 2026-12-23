@@ -18,7 +18,7 @@ One command installs a prebuilt `safec` (the compiler), `safeguard` (the package
 brew install llvm          # clang 21+; Apple's Xcode clang is too old
 curl -fsSL https://raw.githubusercontent.com/safec-org/SafeC/main/install.sh | bash
 ```
-Binaries for Apple silicon (`arm64`), macOS 11 Big Sur or newer.
+Binaries for Apple silicon (`arm64`), macOS 11 Big Sur or newer. Releases after 1.0.0-beta-7 also have Intel (`x86_64`) binaries.
 :::
 ::: tab Linux
 ```bash
@@ -26,7 +26,7 @@ Binaries for Apple silicon (`arm64`), macOS 11 Big Sur or newer.
 wget https://apt.llvm.org/llvm.sh && sudo bash llvm.sh 21
 curl -fsSL https://raw.githubusercontent.com/safec-org/SafeC/main/install.sh | bash
 ```
-`x86_64` binaries for glibc 2.25 or newer: Debian 10, Ubuntu 18.04, RHEL 8 and later. Musl-based distributions (Alpine) aren't supported by the release binaries — build from source there.
+`x86_64` binaries for glibc 2.25 or newer: Debian 10, Ubuntu 18.04, RHEL 8 and later. Releases after 1.0.0-beta-7 also have `arm64` binaries. Musl-based distributions (Alpine) aren't supported by the release binaries — build from source there.
 :::
 ::: tab Windows
 ```powershell
@@ -49,7 +49,7 @@ Needs CMake, Ninja, a C++17 compiler and LLVM 21 development files. `sc-lsp` liv
 :::
 :::::
 
-The script installs into `~/safec` by default, sets `SAFEC_HOME` and adds its `bin/` to your `PATH` in your shell's rc file (bash, zsh or fish; the user environment on Windows). Restart the shell, or `source` the rc file, then check:
+The script checks the download against the release's `SHA256SUMS` (published from the release after 1.0.0-beta-7 on), installs into `~/safec` by default, sets `SAFEC_HOME` and adds its `bin/` to your `PATH` in your shell's rc file (bash, zsh or fish; the user environment on Windows). Restart the shell, or `source` the rc file, then check:
 
 ```bash
 safec --version       # safec 1.0.0-beta-7
@@ -72,7 +72,7 @@ safeguard --version   # safeguard 1.0.0-beta-7
 | `install.sh` | `install.ps1` | |
 |---|---|---|
 | `--prefix=<path>` | `-Prefix <path>` | Install directory (default `~/safec`) |
-| `--version=<tag>` | `-Version <tag>` | A specific release, e.g. `v1.0.0-beta-7` (default: the newest, pre-releases included) |
+| `--version=<tag>` | `-Version <tag>` | A specific release, e.g. `v1.0.0-beta-7` (default: the newest stable release, or the newest pre-release while there is none) |
 | `--std=<sections>` | `-Std <sections>` | Prebuilt std sections to install, e.g. `core,collections,gui` (default `all`) |
 | `--std=+<sections>` | `-Std +<sections>` | Add sections to an existing install later |
 | `--skip-env` | `-SkipEnv` | Don't touch the shell environment |

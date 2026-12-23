@@ -80,10 +80,9 @@ union Result {
 
 ::: warning Construct and read through `Type.field(value)` / `match`, not plain `.field` assignment
 Because every union is tagged, `union Result r; r.ok = 42;` followed by
-plain-field reads doesn't behave like a C union (and can produce
-outright wrong values for non-`int`-sized fields, due to how the
-discriminant and payload are laid out) — it isn't the sanctioned way to
-use one. Construct a union value with `TypeName.field(value)`, and read
+plain-field reads doesn't behave like a C union — it isn't the sanctioned
+way to use one, and `union Result r = {42};` is an error (only `{0}` is
+accepted). Construct a union value with `TypeName.field(value)`, and read
 it back with `match`'s dot-prefixed variant patterns, `case .field(x):`:
 
 ```c
@@ -115,6 +114,9 @@ This is the same `.variant(x)` pattern shape `?T`/`?&region T`'s
 dot there — `some`/`none` are plain identifiers, not dot-prefixed, unlike
 a tagged union's own variant names.
 :::
+
+A union is as large and as aligned as its largest field, plus the
+discriminant, so `sizeof(union Result)` is 8.
 
 Unions can be generic too, the same as [structs](/reference/generics#generic-structs-and-methods): `generic<T, E> union Result { T ok; E err; }` is a real sum type over an arbitrary pair of types, monomorphized per concrete `<T, E>` instantiation like any other generic type.
 

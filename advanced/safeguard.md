@@ -102,7 +102,7 @@ fmt --check` / `gofmt -l`), useful as a CI gate.
 
 In the spirit of `cargo clippy`: catches real issues beyond what
 compilation alone checks. Combines heuristic scans over raw source with
-`safec --dump-ast`'s own unused-variable warnings. `safeguard analyze` is
+what the compiler itself finds (`safec --lint`). `safeguard analyze` is
 accepted as an alias for `safeguard lint` — both run the identical pass.
 
 | Code | Level | Description |
@@ -110,18 +110,20 @@ accepted as an alias for `safeguard lint` — both run the identical pass.
 | SA000 | error | Source file could not be opened |
 | SA001 | warning | File contains more than 5 `unsafe {}` blocks — consider refactoring |
 | SA002 | note | `alloc()`/`malloc()` result is not null-checked on the same line |
-| SA003 | warning | Unused variable (forwarded from `safec --dump-ast`) |
+| SA003 | warning | Unused variable; names starting with `_` and values with a destructor are exempt |
 | SA004 | warning | Empty `unsafe {}` block — has no effect |
 | SA005 | note | Unresolved `TODO`/`FIXME`/`XXX` marker |
 | SA006 | warning | `=` instead of `==` in an `if` condition |
 | SA007 | warning | Duplicate `#include` in the same file |
+| SA008 | warning | Statement that is never reached |
+| SA009 | warning | The file doesn't compile, so SA003 and SA008 weren't checked |
 
 ### Example output {#example-output}
 
 ```
 src/driver.sc: warning [SA001] file contains 7 unsafe{} blocks — consider refactoring
 src/parser.sc:42: note [SA002] result of alloc() should be null-checked
-src/parser.sc:58: warning [SA003] warning: unused variable 'tmp'
+src/parser.sc:58: warning [SA003] unused variable 'tmp'
 safeguard: analysis complete — 3 diagnostic(s), 0 error(s)
 ```
 

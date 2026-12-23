@@ -74,10 +74,18 @@ already freed is checked at the call site, which reports
 its `&arena<R>` counterpart) or `call to 'f' frees memory after std::dealloc() freed it` when the callee
 itself is fine but the arguments are not.
 
-Within this model the check is sound: a genuine use-after-reset,
-use-after-free_to, use-after-free or double-free is never missed. The
-following are trusted, not checked:
+Slices are checked like references: a slice of a local array can't be
+returned or stored where it outlives the array, and one taken from a
+container (`v.as_slice()`, `s.as_bytes()`) can't be used after the container
+may have grown or was dropped.
 
+Within this model the check is meant to be sound: a use-after-reset,
+use-after-free_to, use-after-free or double-free it doesn't report is a bug.
+The following are trusted, not checked:
+
+- Slices and references stored inside a container's elements, and a borrow
+  of a container held across a call to a function with no body that changes
+  the container.
 - Calls through function pointers or `fn` values, the thread function a
   `spawn` starts, and functions with no body (`extern` declarations, C
   imports). They are assumed to free and reset nothing, to keep no pointer to

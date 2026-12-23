@@ -80,10 +80,9 @@ union Result {
 
 ::: warning `Type.field(value)` / `match`를 통해 생성하고 읽으십시오. 일반적인 `.field` 대입은 안 됩니다
 모든 유니온이 태그되어 있으므로, `union Result r; r.ok = 42;` 다음에
-일반 필드 읽기를 하는 것은 C의 유니온처럼 동작하지 않습니다(그리고
-판별자와 페이로드가 배치되는 방식 때문에, `int` 크기가 아닌 필드에
-대해서는 완전히 잘못된 값을 만들어낼 수도 있습니다) — 이는 유니온을
-사용하는 허용된 방법이 아닙니다. 유니온 값은 `TypeName.field(value)`로
+일반 필드 읽기를 하는 것은 C의 유니온처럼 동작하지 않습니다 — 이는
+유니온을 사용하는 허용된 방법이 아니며, `union Result r = {42};`는
+오류입니다(`{0}`만 허용). 유니온 값은 `TypeName.field(value)`로
 생성하고, `match`의 점(dot) 접두사 변형 패턴인 `case .field(x):`로
 읽으십시오.
 
@@ -113,6 +112,9 @@ int main() {
 
 이는 `?T`/`?&region T`의 `some(x)`가 사용하는 것(위의 "nullable 값 읽기" 참고)과 동일한 `.variant(x)` 패턴 형태입니다. 다만 그쪽에는 선행하는 점이 없습니다 — `some`/`none`은 태그된 유니온 자체의 변형 이름과 달리 점이 붙지 않은 일반 식별자입니다.
 :::
+
+유니온의 크기와 정렬은 가장 큰 필드에 판별자를 더한 것이므로
+`sizeof(union Result)`는 8입니다.
 
 유니온도 제네릭이 될 수 있습니다. [구조체](/ko/reference/generics#generic-structs-and-methods)와 마찬가지로, `generic<T, E> union Result { T ok; E err; }`는 임의의 타입 쌍에 대한 진짜 합 타입(sum type)이며, 다른 제네릭 타입과 마찬가지로 구체적인 `<T, E>` 인스턴스화마다 단형화됩니다.
 

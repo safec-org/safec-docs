@@ -542,10 +542,9 @@ int main() {
 `break`/`continue`/`goto`/`return`/`try`, 그리고 각 반환 지점에서 실행되는
 `defer`/`errdefer`도 마찬가지이며, arena reset뿐 아니라 힙 해제에도
 똑같이 적용됩니다. 리전을 reset하거나 전달받은 mark로 되감는 함수는 호출
-지점에서 호출자의 참조를 무효화합니다. 이 검사는 건전합니다 — 실제
-use-after-reset이나 use-after-free_to는 결코 놓치지 않습니다 — 단,
-[시간 안전성](/ko/advanced/safety-model#_2-temporal-safety)에 나열된 신뢰
-경계 안에서입니다.
+지점에서 호출자의 참조를 무효화합니다. [시간 안전성](/ko/advanced/safety-model#_2-temporal-safety)에
+나열된 신뢰 경계 안에서, 이 검사가 놓치는 use-after-reset이나
+use-after-free_to는 버그입니다.
 
 Stale해진 참조를 새 할당에 재바인딩하면 복구됩니다 — 이 검사는 *특정*
 stale 바인딩을 읽는 것에 관한 것이지, 변수 이름에 관한 것이 아닙니다.

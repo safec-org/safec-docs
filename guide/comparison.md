@@ -27,7 +27,7 @@ The "Memory Safety" row above is necessarily a single yes/no — see [Formal Saf
 
 ## Compared to C {#compared-to-c}
 
-SafeC is a superset of C. Valid C patterns work in SafeC, but SafeC adds compile-time safety checks that C lacks.
+SafeC keeps C's syntax and semantics and adds compile-time safety checks that C lacks. Most C code works as written; [What differs from C](/reference/c-superset#differences) lists the exceptions.
 
 ### What SafeC adds {#what-safec-adds}
 

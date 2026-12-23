@@ -17,7 +17,8 @@ SafeC supports multiple integer literal formats:
 Unlike C, a bare leading-zero literal (`0777`) is **not** octal — it's
 plain decimal 777. Use the explicit `0o`/`0O` prefix (`0o777` = 511) for
 octal — this sidesteps the classic C footgun where an accidental leading
-zero silently changes a number's base.
+zero silently changes a number's base. The compiler warns when the value
+differs from C's.
 :::
 
 ### Integer Suffixes {#integer-suffixes}
@@ -80,7 +81,7 @@ char null = '\0';          // null byte
 
 ## String Literals {#string-literals}
 
-String literals are enclosed in double quotes and are implicitly `&static char` references (null-terminated):
+String literals are enclosed in double quotes and are implicitly `&static const char` references (null-terminated):
 
 ```c
 const &char msg = "hello, world";
@@ -120,8 +121,9 @@ const double PI = 3.14159265358979;
 `const` on function parameters prevents modification of the argument:
 
 ```c
-int length(const &char str) {
+int first(const &char str) {
     // str contents cannot be modified
+    return *str;
 }
 ```
 

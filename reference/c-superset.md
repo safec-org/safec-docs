@@ -1,12 +1,45 @@
 # C Superset Compatibility
 
-SafeC is a superset of C: real-world C code — including patterns C itself
-inherited from decades of systems programming — compiles unmodified except
-where a construct is fundamentally memory-unsafe (raw pointer arithmetic,
-unchecked casts, ...), which SafeC requires wrapping in `unsafe { }` rather
-than rejecting outright. This page covers the C constructs SafeC accepts
+SafeC accepts C's syntax and most C code as written. What is fundamentally
+memory-unsafe (raw pointer arithmetic, unchecked casts, ...) has to be
+wrapped in `unsafe { }`, and a few C rules that hide mistakes are stricter:
+see [What differs from C](#differences). This page covers the C constructs SafeC accepts
 verbatim, beyond the core language described in [Types](/reference/types),
 [Functions](/reference/functions), and [Memory & Regions](/reference/memory).
+
+## What differs from C {#differences}
+
+| C | SafeC |
+|---|---|
+| `int + long`, `int < double` | Mixed arithmetic, and comparing an integer with a floating-point number, need a cast or a matching literal (`d > 0.0`) |
+| `017` is octal | `017` is 17, with a warning; octal is `0o17` ([Literals](/reference/literals)) |
+| `union` | A tagged union, built with `U.field(v)` and read with `match` ([Unions](/reference/types#union-types)) |
+| Falling off the end of an `int` function | An error, except in `main` |
+| `const int n = 4; int a[n];` in a function | A [variable-length array](#variable-length-arrays), so `unsafe` only; use a literal, an enumerator or `const fn` |
+| `int m[2][2] = {1, 2, 3, 4}` | Nested braces are required: `{{1, 2}, {3, 4}}` |
+| `long double`, `typedef int f(int);` | Not supported |
+
+## Declarations {#declarations}
+
+Specifiers in any order, declarator lists, anonymous structs and enums,
+constant expressions as enumerators and `case` labels, nested and unsized
+initializers, and arrays of function pointers work as in C:
+
+```c
+typedef struct { int x, y; } Point, *PointRef;
+enum { READ = 1 << 0, WRITE = 1 << 1, BOTH = READ | WRITE };
+
+unsigned counter;
+int width = 80, *cursor, grid[2][2] = {{1, 2}, {3, 4}};
+const char* names[] = {"red", "green"};
+char title[] = "SafeC";                 // char[6]
+int add(int a, int b) { return a + b; }
+int sub(int a, int b) { return a - b; }
+int (*ops[])(int, int) = {add, sub};
+```
+
+As in C, the `*` belongs to one name: `int* a, b;` declares a pointer and an
+`int`. Types and typedefs can also be declared inside a function.
 
 ## `__attribute__((...))` {#__attribute__}
 
