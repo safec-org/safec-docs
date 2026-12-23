@@ -7,7 +7,7 @@ SafeC는 두 개의 계층으로 이루어진 스레딩을 제공합니다: **`s
 ```c
 long long spawn(fn, arg);          // fn: &static 함수 참조; 스레드 핸들을 반환
 void      join(handle);
-long long spawn_scoped(fn, arg);   // spawn과 같지만, 시작한 함수가 반환하기 전에 join됨
+long long spawn_scoped(fn, arg);   // spawn과 같지만, 시작한 블록의 끝에서 join됨
 ```
 
 `spawn`의 첫 번째 인자는 함수에 대한 `&static` 참조여야 합니다(일반적인 최상위 함수 이름은 암묵적으로 이 형태로 붕괴합니다). 두 번째 인자는 스레드의 인자로 그대로 전달됩니다. 스레드 함수는 nullable 참조를 받고 반환합니다(`?&T f(?&T arg)`). 인자는 검사됩니다([스레드 안전성](/ko/reference/threads#spawn) 참고): 생성된 스레드가 참조 대상보다 오래 살거나 그 위에서 경쟁할 수 있으므로 `spawn`의 인자는 `null`이거나 정적 데이터를 가리켜야 하며, `spawn_scoped`는 지역 변수를 빌려줄 수 있습니다. `spawn`과 `spawn_scoped` 모두 `join`에 전달할 `long long` 핸들을 반환합니다.

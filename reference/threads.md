@@ -80,12 +80,12 @@ spawn(read_only, (const &static int)&g_limit);   // OK: int is Sync
 
 ## spawn_scoped {#spawn-scoped}
 
-`spawn_scoped` threads are joined before the function that started them returns (the compiler emits the join on every exit path, like a `defer`), so they may borrow locals. The compiler then makes sure the borrow is respected:
+`spawn_scoped` threads are joined at the end of the block that started them (the compiler emits the join wherever control leaves the block, like a `defer`; see [Where the Join Happens](/reference/concurrency#scoped-join)), so they may borrow locals. The compiler then makes sure the borrow is respected:
 
-- a mutable reference **hands the value over**: the argument's type must be Send, and the starting thread may not touch the value until it joins the thread;
+- a mutable reference **hands the value over**: the argument's type must be Send, and the starting thread may not touch the value until the thread is joined, by `join(h)` or at the end of the block;
 - a const reference **shares it for reading**: the type must be Sync; the starting thread may keep reading but not write;
 - a value of a Sync type that synchronizes itself (a `Mutex`, atomics) stays usable by both;
-- the value must outlive the thread: a `join(h)` has to come before the end of its scope.
+- the value must still be there when the thread is joined: it can't be moved, dropped or freed before that.
 
 ```c
 void ok() {
@@ -103,14 +103,23 @@ void touch() {
     join(h);
 }
 
-void too_short() {
+void block_end() {
+    struct Counter c; c.n = 0;
+    {
+        spawn_scoped(work, &c);
+    }                                     // the thread is joined here
+    c.n = c.n + 1;                        // OK: 'c' is back
+}
+
+void too_late() {
     long long h = 0;
     {
         struct Counter c; c.n = 0;
         h = spawn_scoped(work, &c);
-    }             // error: 'c' goes away while the thread started by spawn_scoped may still
-                  //        be using it: join that thread (join(h)) first
-    join(h);
+    }
+    join(h);      // error: this thread was already joined, where the block that started it with
+                  //        spawn_scoped ended: join it inside that block, or start it in the
+                  //        block that joins it
 }
 ```
 
