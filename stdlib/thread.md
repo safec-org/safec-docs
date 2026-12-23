@@ -7,7 +7,7 @@ SafeC has two layers of threading: the **`spawn`/`join`/`spawn_scoped` language 
 ```c
 long long spawn(fn, arg);          // fn: &static function reference; returns a thread handle
 void      join(handle);
-long long spawn_scoped(fn, arg);   // like spawn, but joined before the starting function returns
+long long spawn_scoped(fn, arg);   // like spawn, but joined at the end of the block that starts it
 ```
 
 `spawn`'s first argument must be a `&static` reference to a function (an ordinary top-level function name decays to one implicitly); its second argument is passed through as the thread's argument. Thread functions take and return a nullable reference (`?&T f(?&T arg)`). The argument is checked (see [Thread Safety](/reference/threads#spawn)): for `spawn` it must be `null` or refer to static data, since the spawned thread could outlive the referent or race on it; `spawn_scoped` may lend a local. Both `spawn` and `spawn_scoped` return a `long long` handle to pass to `join`.

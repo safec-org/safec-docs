@@ -80,12 +80,12 @@ spawn(read_only, (const &static int)&g_limit);   // OK: int는 Sync
 
 ## spawn_scoped {#spawn-scoped}
 
-`spawn_scoped` 스레드는 시작한 함수가 반환하기 전에 join되므로(컴파일러가 `defer`처럼 모든 출구 경로에 join을 생성), 지역 변수를 빌릴 수 있습니다. 그러면 컴파일러는 그 대여가 지켜지는지 확인합니다:
+`spawn_scoped` 스레드는 시작한 블록의 끝에서 join되므로(컴파일러가 `defer`처럼 제어가 블록을 벗어나는 모든 곳에 join을 생성, [join되는 위치](/ko/reference/concurrency#scoped-join) 참고), 지역 변수를 빌릴 수 있습니다. 그러면 컴파일러는 그 대여가 지켜지는지 확인합니다:
 
-- 가변 참조는 **값을 넘겨줍니다**: 인자의 타입은 Send여야 하고, 시작한 스레드는 그 스레드를 join할 때까지 값을 건드릴 수 없습니다;
+- 가변 참조는 **값을 넘겨줍니다**: 인자의 타입은 Send여야 하고, 시작한 스레드는 `join(h)`나 블록의 끝에서 그 스레드가 join될 때까지 값을 건드릴 수 없습니다;
 - const 참조는 **읽기용으로 공유합니다**: 타입은 Sync여야 하며, 시작한 스레드는 계속 읽을 수 있지만 쓸 수는 없습니다;
 - 스스로 동기화하는 Sync 타입(`Mutex`, 원자 연산)의 값은 양쪽 모두 계속 사용할 수 있습니다;
-- 값은 스레드보다 오래 살아야 합니다: 스코프가 끝나기 전에 `join(h)`가 와야 합니다.
+- 스레드가 join될 때 값이 아직 존재해야 합니다: 그 전에 move하거나 drop하거나 해제할 수 없습니다.
 
 ```c
 void ok() {
@@ -103,14 +103,23 @@ void touch() {
     join(h);
 }
 
-void too_short() {
+void block_end() {
+    struct Counter c; c.n = 0;
+    {
+        spawn_scoped(work, &c);
+    }                                     // 스레드가 여기서 join됨
+    c.n = c.n + 1;                        // OK: 'c'를 다시 쓸 수 있음
+}
+
+void too_late() {
     long long h = 0;
     {
         struct Counter c; c.n = 0;
         h = spawn_scoped(work, &c);
-    }             // error: 'c' goes away while the thread started by spawn_scoped may still
-                  //        be using it: join that thread (join(h)) first
-    join(h);
+    }
+    join(h);      // error: this thread was already joined, where the block that started it with
+                  //        spawn_scoped ended: join it inside that block, or start it in the
+                  //        block that joins it
 }
 ```
 
