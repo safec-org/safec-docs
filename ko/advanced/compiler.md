@@ -96,6 +96,9 @@ clang input.ll -o input
 # 또는 한 단계로, --emit-bin을 통해 (아래 "링킹" 참고)
 ./build/safec input.sc --emit-bin -o input
 
+# 검사만 수행하고, 미사용 변수와 도달할 수 없는 문장을 경고
+./build/safec input.sc --lint
+
 # AST 덤프
 ./build/safec input.sc --dump-ast
 

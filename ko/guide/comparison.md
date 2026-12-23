@@ -27,7 +27,7 @@ SafeC는 시스템 프로그래밍 언어의 설계 공간 안에서 특정한 �
 
 ## C와 비교 {#compared-to-c}
 
-SafeC는 C의 상위 집합(superset)입니다. 유효한 C 패턴은 SafeC에서도 동작하지만, SafeC는 C에는 없는 컴파일 타임 안전 검사를 추가합니다.
+SafeC는 C의 문법과 의미를 유지하면서 C에는 없는 컴파일 타임 안전 검사를 추가합니다. 대부분의 C 코드가 그대로 동작하며, 예외는 [C와 다른 점](/ko/reference/c-superset#differences)에 있습니다.
 
 ### SafeC가 추가하는 것 {#what-safec-adds}
 

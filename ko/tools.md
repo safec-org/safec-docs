@@ -19,7 +19,7 @@ summary: SafeC 툴체인 — safec 컴파일러, safeguard 패키지 매니저·
 ::: card edit
 ### [sc-lsp](#sc-lsp)
 
-컴파일러의 프런트엔드를 그대로 쓰는 진단, 호버, 자동 완성, 정의로 이동.
+컴파일러의 프런트엔드를 그대로 쓰는 진단, 호버, 자동 완성, 정의로 이동, 참조, 이름 바꾸기, 포매팅.
 :::
 ::: card terminal
 ### [safec](#safec)
@@ -69,9 +69,11 @@ version = "https://github.com/user/mylib"   # 또는: path = "../mylib"
 [`sc-lsp`](https://github.com/safec-org/sc-language-server)는 SafeC 컴파일러의 실제 프런트엔드(전처리기, 렉서, 파서, 의미 분석, 상수 평가)를 링크하므로 컴파일러가 이해하는 모든 구문을 이해하고, 빌드가 보고할 내용을 그대로 보고합니다. `.sc`, `.h`, `.scx` 파일을 분석하며 다음을 제공합니다:
 
 - 열거나 고칠 때마다 진단,
-- 전체 시그니처를 보여 주는 호버,
-- 심볼과 키워드 자동 완성,
-- 정의로 이동(std 헤더 포함),
+- 지역 변수, 매개변수, 필드, 메서드, 열거자를 포함한 모든 이름의 호버와 정의로 이동(std 헤더 포함),
+- 참조 찾기와 이름 바꾸기(안전하지 않은 편집이면 이유와 함께 거부),
+- 심볼, 키워드, 지역 변수, `.`이나 `->` 뒤 멤버의 자동 완성,
+- 시그니처 도움말,
+- `safeguard format`과 같은 포매팅,
 - 문서 심볼(아웃라인).
 
 가장 가까운 `Package.toml`에서 기능과 compat 전처리기 설정을 읽고, `initializationOptions`로 `includePaths`, `target`, `defines`, `features`, `noDefaultFeatures`, `compatPreprocessor`, `provides`를 받습니다(VS Code 확장에서는 같은 이름의 `safec.*` 설정).

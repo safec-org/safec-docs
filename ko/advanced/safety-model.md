@@ -75,10 +75,17 @@ reset이나 해제는 다음 반복에서 루프 본문의 앞쪽 코드에 닿�
 이에 대응하는 `&arena<R>` 메시지)나
 `call to 'f' frees memory after std::dealloc() freed it`를 보고합니다.
 
-이 모델 안에서 검사는 건전(sound)합니다. 진짜 use-after-reset,
-use-after-free_to, use-after-free, double-free는 결코 놓치지 않습니다.
+슬라이스도 참조와 같이 검사합니다. 지역 배열의 슬라이스는 배열보다 오래
+사는 곳에 저장하거나 반환할 수 없고, 컨테이너에서 얻은 슬라이스
+(`v.as_slice()`, `s.as_bytes()`)는 컨테이너가 커졌을 수 있거나 해제된 뒤에
+쓸 수 없습니다.
+
+이 모델 안에서 검사는 건전(sound)하도록 설계되었습니다. 보고되지 않은
+use-after-reset, use-after-free_to, use-after-free, double-free는 버그입니다.
 다음은 검사하지 않고 신뢰합니다:
 
+- 컨테이너의 원소 안에 저장된 슬라이스와 참조, 그리고 컨테이너를 바꾸는
+  본문 없는 함수의 호출을 지나 유지되는 컨테이너 빌림.
 - 함수 포인터나 `fn` 값을 통한 호출, `spawn`이 시작하는 스레드 함수,
   본문이 없는 함수(`extern` 선언, C 임포트). 이들은 아무것도 해제하거나
   reset하지 않고, 인자에 대한 포인터를 보관하지 않으며, 새 메모리를

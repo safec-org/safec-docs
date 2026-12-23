@@ -1,12 +1,45 @@
 # C 상위집합 호환성
 
-SafeC는 C의 상위집합입니다: C 자체가 수십 년간의 시스템 프로그래밍에서
-물려받은 패턴을 포함해 실제 C 코드는, 근본적으로 메모리 안전하지 않은
-구성(원시 포인터 연산, 검사되지 않은 캐스트 등)을 사용하는 경우를
-제외하면 수정 없이 컴파일됩니다 — 그런 구성조차 SafeC는 완전히 거부하는
-대신 `unsafe { }`로 감싸도록 요구할 뿐입니다. 이 페이지는 [타입](/ko/reference/types),
+SafeC는 C의 문법과 대부분의 C 코드를 그대로 받아들입니다. 근본적으로
+메모리 안전하지 않은 구성(원시 포인터 연산, 검사되지 않은 캐스트 등)은
+`unsafe { }`로 감싸야 하고, 실수를 감추는 몇몇 C 규칙은 더 엄격합니다:
+[C와 다른 점](#differences)을 참고하십시오. 이 페이지는 [타입](/ko/reference/types),
 [함수](/ko/reference/functions), [메모리와 리전](/ko/reference/memory)에서
 설명한 핵심 언어를 넘어, SafeC가 그대로 받아들이는 C 구성들을 다룹니다.
+
+## C와 다른 점 {#differences}
+
+| C | SafeC |
+|---|---|
+| `int + long`, `int < double` | 서로 다른 타입의 산술, 그리고 정수와 부동소수점의 비교에는 캐스트나 타입이 맞는 리터럴(`d > 0.0`)이 필요합니다 |
+| `017`은 8진수 | `017`은 17이며 경고가 나옵니다. 8진수는 `0o17`입니다([리터럴](/ko/reference/literals)) |
+| `union` | 태그된 유니온입니다. `U.field(v)`로 만들고 `match`로 읽습니다([유니온](/ko/reference/types#union-types)) |
+| `int` 함수가 반환 없이 끝남 | `main`을 제외하면 오류입니다 |
+| 함수 안의 `const int n = 4; int a[n];` | [가변 길이 배열](#variable-length-arrays)이므로 `unsafe`에서만 됩니다. 리터럴, 열거자, `const fn`을 쓰십시오 |
+| `int m[2][2] = {1, 2, 3, 4}` | 중첩 중괄호가 필요합니다: `{{1, 2}, {3, 4}}` |
+| `long double`, `typedef int f(int);` | 지원하지 않습니다 |
+
+## 선언 {#declarations}
+
+순서가 자유로운 지정자, 선언자 목록, 익명 구조체와 열거형, 열거자와 `case`
+레이블의 상수 표현식, 중첩되거나 크기를 생략한 초기화, 함수 포인터 배열이
+C와 같이 동작합니다:
+
+```c
+typedef struct { int x, y; } Point, *PointRef;
+enum { READ = 1 << 0, WRITE = 1 << 1, BOTH = READ | WRITE };
+
+unsigned counter;
+int width = 80, *cursor, grid[2][2] = {{1, 2}, {3, 4}};
+const char* names[] = {"red", "green"};
+char title[] = "SafeC";                 // char[6]
+int add(int a, int b) { return a + b; }
+int sub(int a, int b) { return a - b; }
+int (*ops[])(int, int) = {add, sub};
+```
+
+C와 같이 `*`는 이름 하나에만 붙습니다: `int* a, b;`는 포인터 하나와 `int`
+하나를 선언합니다. 타입과 typedef는 함수 안에서도 선언할 수 있습니다.
 
 ## `__attribute__((...))` {#__attribute__}
 
