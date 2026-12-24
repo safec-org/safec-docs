@@ -34,7 +34,7 @@ env:
   # (std/dir, std/path, std/serial/markdown extensions, std/wasm DOM + runtime,
   # and 'safeguard doc' for the std API reference under /api/): the
   # 1.0.0-beta-8 release (PRs #93 and #94).
-  SAFEC_REF: ${{ inputs.safec_ref || '6b739eb1fbfbdf94f13e1b2813b87d90e90b1741' }}
+  SAFEC_REF: ${{ inputs.safec_ref || '6c8226b02716cbaa228f8d945a82704ee20c5eff' }}
 
 jobs:
   build:
