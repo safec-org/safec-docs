@@ -46,9 +46,13 @@ for (int i = 0; i < 3; i++) {
 parts.drop();                         // always fine
 ```
 
-Two cases need more than that:
+`StaticVec`, `StaticMap` and `BTree` keep their elements in place, so when those hold slices or references, `clear()` also zeroes the storage.
 
-- **`StaticVec`:** its elements live in an array of yours, and `clear()` doesn't satisfy the check. Declare the array and the `StaticVec` inside the loop.
+An element or slice you took out before `clear()` (`get()`, `as_slice()`) must not be used after it. The compiler doesn't report that yet.
+
+Two cases need more than `clear()`:
+
+- **`StaticVec` or `StaticMap` over part of an array** (`st[0..2]`): `clear()` doesn't satisfy the check, because another container may use the rest. Give each its own array (`st[..]`), or declare the array and the container inside the loop.
 - **Your own container:** if its `clear()` only resets a length, also call `std::elements_gone_(self.data)` there (`std/mem.h`). It tells the check that the buffer is empty, and does nothing at run time.
 
 ## Overview {#overview}
