@@ -22,7 +22,7 @@
 | `safeguard verify-lock` | Check `Package.lock` against current dependency state |
 | `safeguard lint [--verbose]` | Run static-analysis lint passes on all `.sc` source files |
 | `safeguard format [--check]` | Reindent and whitespace-normalize all `.sc`/`.h` source files |
-| `safeguard --version` | Print safeguard's version, the SafeC release it ships with (`safeguard 1.0.0-beta-7`; `safec --version` prints the same release) |
+| `safeguard --version` | Print safeguard's version, the SafeC release it ships with (`safeguard 1.0.0-beta-8`; `safec --version` prints the same release) |
 
 ## `check` — fast compile-only feedback {#check-fast-compile-only-feedback}
 
@@ -193,7 +193,7 @@ Nothing is written without `--write` (`--tag` and `--push` imply it), and nothin
 | `gitea` | `.gitea/workflows/ci.yml`, `release.yml`, `.ci/upload-release.sh` | Linux on any runner labeled `ubuntu-latest`; macOS/Windows entries are commented out — Gitea's runners are self-hosted, so enable them once you register `macos` / `windows` runners | a Gitea release, through its API (`.ci/upload-release.sh`, needs a `RELEASE_TOKEN` secret with write access) | Gitea has no Pages service: the reference is pushed to a `pages` branch for a static host to serve |
 | `forgejo` | `.forgejo/workflows/…` (same as Gitea) | Linux on the Forgejo runner's default `docker` label; macOS/Windows as for Gitea | a Forgejo release through the same API | the `pages` branch — on Codeberg, Codeberg Pages serves it at `https://<user>.codeberg.page/<repo>/` |
 
-The prebuilt targets are the ones SafeC itself ships releases for (Linux x86_64, macOS arm64, Windows x86_64): CI installs a SafeC release, which needs one for its OS. The CI pins the SafeC release you have installed (`$SAFEC_HOME/.release`), so builds don't change under you; edit `SAFEC_VERSION` in the generated files to move. Generating the API reference in CI needs a SafeC release that includes `safeguard doc`.
+The prebuilt targets (Linux x86_64, macOS arm64, Windows x86_64) all have SafeC releases: CI installs a SafeC release, which needs one for its OS. The CI pins the SafeC release you have installed (`$SAFEC_HOME/.release`), so builds don't change under you; edit `SAFEC_VERSION` in the generated files to move. Generating the API reference in CI needs a SafeC release that includes `safeguard doc`.
 
 ## Cross targets {#cross-targets}
 
