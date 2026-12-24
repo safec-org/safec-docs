@@ -16,6 +16,7 @@ SafeC는 C의 문법과 대부분의 C 코드를 그대로 받아들입니다. �
 | `union` | 태그된 유니온입니다. `U.field(v)`로 만들고 `match`로 읽습니다([유니온](/ko/reference/types#union-types)) |
 | `int` 함수가 반환 없이 끝남 | `main`을 제외하면 오류입니다 |
 | 함수 안의 `const int n = 4; int a[n];` | [가변 길이 배열](#variable-length-arrays)이므로 `unsafe`에서만 됩니다. 리터럴, 열거자, `const fn`을 쓰십시오 |
+| 파일 범위의 `int a[];`(C에서는 원소 하나) | 오류입니다. 크기를 주거나 `extern`으로 선언하십시오 |
 | `int m[2][2] = {1, 2, 3, 4}` | 중첩 중괄호가 필요합니다: `{{1, 2}, {3, 4}}` |
 | `long double`, `typedef int f(int);` | 지원하지 않습니다 |
 
@@ -224,3 +225,6 @@ int sum_vla(int n) {
     return total;
 }
 ```
+
+컴파일러는 VLA의 길이를 모르므로, 슬라이스할 때는 끝을 써야 합니다:
+`arr[..]`가 아니라 `arr[0..n]`입니다.

@@ -29,6 +29,28 @@ A container owns the values in it, and an element may own something itself (a `S
 
 So drop the container alone: freeing its values yourself first (`m.foreach(free_value); m.free();`) frees them twice. `BTree`, `StaticVec` and `StaticMap` live in place or over storage you provide and have no `drop()` of their own — `clear()` one whose elements own something before its memory goes away.
 
+## Slices and references in a container {#borrowed-elements}
+
+A container can hold slices and references, on their own or inside a struct. It doesn't own what they point to, so the compiler checks that this memory is still there when you read one back. Reading a slice of a local array after the array has gone out of scope is an error, and so is returning a container that holds one, or a slice of another container that has since grown or been dropped. Memory you free by hand is not covered: a `&heap` reference read back from a container counts as not freed.
+
+The elements are followed as one group, not one by one: after a second `push`, any element may be either slice. So in a loop, empty the container with `clear()` before refilling it, or declare it inside the loop:
+
+```c
+struct Vec<[]int> parts = std::Vec::new();
+for (int i = 0; i < 3; i++) {
+    int buf[4] = {i, 1, 2, 3};
+    parts.clear();                    // without this, an error: last round's buf is gone
+    parts.push(buf[0..2]);
+    total += (*parts.at(0UL))[0];
+}
+parts.drop();                         // always fine
+```
+
+Two cases need more than that:
+
+- **`StaticVec`:** its elements live in an array of yours, and `clear()` doesn't satisfy the check. Declare the array and the `StaticVec` inside the loop.
+- **Your own container:** if its `clear()` only resets a length, also call `std::elements_gone_(self.data)` there (`std/mem.h`). It tells the check that the buffer is empty, and does nothing at run time.
+
 ## Overview {#overview}
 
 | Header | Type | Storage | Notes |

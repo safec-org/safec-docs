@@ -157,7 +157,7 @@ long len = s.len;      // length field
 int *raw = s.ptr;      // underlying pointer
 ```
 
-Slicing takes a half-open range: `a[i..j]`, `a[i..]` (to the end of an array or slice), `a[..j]`, `a[..]` (all of it). A range outside the base, or with `i > j`, traps at run time like an out-of-bounds index; inside `unsafe { }` the check is left out. A raw pointer can be sliced only inside `unsafe { }` (`p[0..n]` asserts that `n` elements are there), and a slice can't be *cast* to a pointer — use its `.ptr` field.
+Slicing takes a half-open range: `a[i..j]`, `a[i..]` (to the end of an array or slice), `a[..j]`, `a[..]` (all of it). A range outside the base, or with `i > j`, traps at run time like an out-of-bounds index; inside `unsafe { }` the check is left out. A raw pointer can be sliced only inside `unsafe { }` (`p[0..n]` asserts that `n` elements are there), and needs an end: `p[1..]` and `p[..]` are errors, since a pointer has no length. The same goes for an array of unknown size: an `int a[]` parameter, an `extern int a[]` or a [variable-length array](/reference/c-superset#variable-length-arrays). A slice can't be *cast* to a pointer — use its `.ptr` field.
 
 ### Read-only slices {#read-only-slices}
 

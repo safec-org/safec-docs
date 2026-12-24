@@ -22,7 +22,7 @@ irm https://raw.githubusercontent.com/safec-org/SafeC/main/install.ps1 | iex
 | Option | Description |
 |---|---|
 | `--prefix=<path>` | Install directory (default: `~/safec`) |
-| `--version=<tag>` | Release tag to install, e.g. `v1.0.0-beta-8` (default: the newest stable release, or the newest pre-release while there is none) |
+| `--version=<tag>` | Release tag to install, e.g. `v1.0.0-beta-9` (default: the newest stable release, or the newest pre-release while there is none) |
 | `--std=<sections>` | The [prebuilt std](/advanced/safeguard#prebuilt-std) sections to install, e.g. `core,collections,gui` (default: `all`). std's sources are always installed; a section that isn't is compiled from source when a build needs it |
 | `--std=+<sections>` | Add prebuilt std sections to an existing install, from the release it came from |
 | `--skip-env` | Skip shell environment configuration |
@@ -41,8 +41,8 @@ Building from source (needed for a platform the release workflow doesn't publish
 Verify the install:
 
 ```bash
-safec --version       # safec 1.0.0-beta-8
-safeguard --version   # safeguard 1.0.0-beta-8
+safec --version       # safec 1.0.0-beta-9
+safeguard --version   # safeguard 1.0.0-beta-9
 ```
 
 ## Your First Program {#your-first-program}
