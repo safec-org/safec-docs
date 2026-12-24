@@ -49,7 +49,7 @@ The compiler itself: SafeC to LLVM IR, objects or binaries, for any LLVM target.
 | `safeguard verify-lock` | Check `Package.lock` against the current dependency state |
 | `safeguard std-modules` | Which std sources a build compiles and which system libraries it links |
 | `safeguard std-prebuilt <prefix>` | Compile std for this machine into one archive per section: the [prebuilt std](/advanced/safeguard#prebuilt-std) a release ships |
-| `safeguard --version` | Print safeguard's version: the SafeC release it ships with (`safeguard 1.0.0-beta-7`) |
+| `safeguard --version` | Print safeguard's version: the SafeC release it ships with (`safeguard 1.0.0-beta-8`) |
 
 ```toml
 # Package.toml

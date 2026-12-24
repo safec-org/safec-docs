@@ -22,7 +22,7 @@
 | `safeguard verify-lock` | `Package.lock`을 현재 의존성 상태와 비교하여 검사 |
 | `safeguard lint [--verbose]` | 모든 `.sc` 소스 파일에 대해 정적 분석 린트 패스 실행 |
 | `safeguard format [--check]` | 모든 `.sc`/`.h` 소스 파일의 들여쓰기와 공백을 재정렬 |
-| `safeguard --version` | safeguard의 버전, 즉 함께 배포된 SafeC 릴리스를 출력(`safeguard 1.0.0-beta-7`. `safec --version`도 같은 릴리스를 출력) |
+| `safeguard --version` | safeguard의 버전, 즉 함께 배포된 SafeC 릴리스를 출력(`safeguard 1.0.0-beta-8`. `safec --version`도 같은 릴리스를 출력) |
 
 ## `check` — 빠른 컴파일 전용 피드백 {#check-fast-compile-only-feedback}
 
@@ -192,7 +192,7 @@ safeguard publish --tag --push         # 그리고 브랜치와 태그를 push
 | `gitea` | `.gitea/workflows/ci.yml`, `release.yml`, `.ci/upload-release.sh` | `ubuntu-latest` 레이블 러너의 Linux. Gitea 러너는 자체 호스팅이므로 macOS/Windows 항목은 주석 처리되어 있으며, `macos` / `windows` 러너를 등록한 뒤 활성화 | API를 통한 Gitea 릴리스(`.ci/upload-release.sh`, 쓰기 권한이 있는 `RELEASE_TOKEN` 시크릿 필요) | Gitea에는 Pages 서비스가 없어서 레퍼런스를 `pages` 브랜치에 push하며, 정적 호스트가 이를 제공해야 함 |
 | `forgejo` | `.forgejo/workflows/…`(Gitea와 동일) | Forgejo 러너의 기본 `docker` 레이블에서 Linux; macOS/Windows는 Gitea와 같음 | 같은 API를 통한 Forgejo 릴리스 | `pages` 브랜치 — Codeberg에서는 Codeberg Pages가 `https://<user>.codeberg.page/<repo>/`로 제공 |
 
-미리 빌드되는 대상은 SafeC 자체가 릴리스를 내는 대상(Linux x86_64, macOS arm64, Windows x86_64)입니다: CI는 SafeC 릴리스를 설치하므로 해당 OS용 릴리스가 있어야 합니다. CI는 설치되어 있는 SafeC 릴리스(`$SAFEC_HOME/.release`)로 고정되므로 빌드가 모르는 사이 바뀌지 않습니다. 옮기려면 생성된 파일의 `SAFEC_VERSION`을 고치세요. CI에서 API 레퍼런스를 생성하려면 `safeguard doc`이 포함된 SafeC 릴리스가 필요합니다.
+미리 빌드되는 대상(Linux x86_64, macOS arm64, Windows x86_64)은 모두 SafeC 릴리스가 있습니다: CI는 SafeC 릴리스를 설치하므로 해당 OS용 릴리스가 있어야 합니다. CI는 설치되어 있는 SafeC 릴리스(`$SAFEC_HOME/.release`)로 고정되므로 빌드가 모르는 사이 바뀌지 않습니다. 옮기려면 생성된 파일의 `SAFEC_VERSION`을 고치세요. CI에서 API 레퍼런스를 생성하려면 `safeguard doc`이 포함된 SafeC 릴리스가 필요합니다.
 
 ## 크로스 타깃 {#cross-targets}
 

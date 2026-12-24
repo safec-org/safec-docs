@@ -32,10 +32,9 @@ env:
   LLVM_VERSION: "21"
   # SafeC commit with the std the generator and client build against
   # (std/dir, std/path, std/serial/markdown extensions, std/wasm DOM + runtime,
-  # and 'safeguard doc' for the std API reference under /api/): main after
-  # 1.0.0-beta-7, with the safety checks and block-scoped 'defer' and
-  # 'spawn_scoped' the docs describe (PRs #89, #90 and #91).
-  SAFEC_REF: ${{ inputs.safec_ref || '519e86ea1206f190cc54f67d2498e91be7513929' }}
+  # and 'safeguard doc' for the std API reference under /api/): the
+  # 1.0.0-beta-8 release (PR #93).
+  SAFEC_REF: ${{ inputs.safec_ref || '462e59071fed82a0693d80a1cb5c79f23a26e949' }}
 
 jobs:
   build:

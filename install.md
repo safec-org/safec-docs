@@ -18,7 +18,7 @@ One command installs a prebuilt `safec` (the compiler), `safeguard` (the package
 brew install llvm          # clang 21+; Apple's Xcode clang is too old
 curl -fsSL https://raw.githubusercontent.com/safec-org/SafeC/main/install.sh | bash
 ```
-Binaries for Apple silicon (`arm64`), macOS 11 Big Sur or newer. Releases after 1.0.0-beta-7 also have Intel (`x86_64`) binaries.
+Binaries for Apple silicon (`arm64`) and, from 1.0.0-beta-8 on, Intel (`x86_64`). macOS 11 Big Sur or newer.
 :::
 ::: tab Linux
 ```bash
@@ -26,7 +26,7 @@ Binaries for Apple silicon (`arm64`), macOS 11 Big Sur or newer. Releases after 
 wget https://apt.llvm.org/llvm.sh && sudo bash llvm.sh 21
 curl -fsSL https://raw.githubusercontent.com/safec-org/SafeC/main/install.sh | bash
 ```
-`x86_64` binaries for glibc 2.25 or newer: Debian 10, Ubuntu 18.04, RHEL 8 and later. Releases after 1.0.0-beta-7 also have `arm64` binaries. Musl-based distributions (Alpine) aren't supported by the release binaries — build from source there.
+`x86_64` and, from 1.0.0-beta-8 on, `arm64` binaries for glibc 2.25 or newer: Debian 10, Ubuntu 18.04, RHEL 8 and later. Musl-based distributions (Alpine) aren't supported by the release binaries — build from source there.
 :::
 ::: tab Windows
 ```powershell
@@ -49,11 +49,11 @@ Needs CMake, Ninja, a C++17 compiler and LLVM 21 development files. `sc-lsp` liv
 :::
 :::::
 
-The script checks the download against the release's `SHA256SUMS` (published from the release after 1.0.0-beta-7 on), installs into `~/safec` by default, sets `SAFEC_HOME` and adds its `bin/` to your `PATH` in your shell's rc file (bash, zsh or fish; the user environment on Windows). Restart the shell, or `source` the rc file, then check:
+The script checks the download against the release's `SHA256SUMS` (published from 1.0.0-beta-8 on), installs into `~/safec` by default, sets `SAFEC_HOME` and adds its `bin/` to your `PATH` in your shell's rc file (bash, zsh or fish; the user environment on Windows). Restart the shell, or `source` the rc file, then check:
 
 ```bash
-safec --version       # safec 1.0.0-beta-7
-safeguard --version   # safeguard 1.0.0-beta-7
+safec --version       # safec 1.0.0-beta-8
+safeguard --version   # safeguard 1.0.0-beta-8
 ```
 
 ## Requirements {#requirements}
@@ -72,7 +72,7 @@ safeguard --version   # safeguard 1.0.0-beta-7
 | `install.sh` | `install.ps1` | |
 |---|---|---|
 | `--prefix=<path>` | `-Prefix <path>` | Install directory (default `~/safec`) |
-| `--version=<tag>` | `-Version <tag>` | A specific release, e.g. `v1.0.0-beta-7` (default: the newest stable release, or the newest pre-release while there is none) |
+| `--version=<tag>` | `-Version <tag>` | A specific release, e.g. `v1.0.0-beta-8` (default: the newest stable release, or the newest pre-release while there is none) |
 | `--std=<sections>` | `-Std <sections>` | Prebuilt std sections to install, e.g. `core,collections,gui` (default `all`) |
 | `--std=+<sections>` | `-Std +<sections>` | Add sections to an existing install later |
 | `--skip-env` | `-SkipEnv` | Don't touch the shell environment |
@@ -80,7 +80,7 @@ safeguard --version   # safeguard 1.0.0-beta-7
 Pass options to the piped script with `bash -s --`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/safec-org/SafeC/main/install.sh | bash -s -- --version=v1.0.0-beta-7 --std=core,collections
+curl -fsSL https://raw.githubusercontent.com/safec-org/SafeC/main/install.sh | bash -s -- --version=v1.0.0-beta-8 --std=core,collections
 ```
 
 The standard library's sources are always installed. Its prebuilt archives come in *sections* — std's top-level directories (`core`, `collections`, `gui`, `ml`, `http`, `audio`, `async`, ...); `safeguard` links the sections a project uses and compiles any section you left out from source when a build needs it. See [Prebuilt std](/advanced/safeguard#prebuilt-std).
@@ -100,4 +100,4 @@ safeguard run
 
 ## Updating and removing {#updating}
 
-Run the install command again to update to the newest release (or pass `--version` to pick one). The newest is [1.0.0-beta-7](/blog/releases/v1.0.0-beta-7); its release notes list what changed, how to migrate and the known issues. To remove SafeC, delete the install directory (`~/safec` by default) and the `# SafeC` block the installer added to your shell rc file.
+Run the install command again to update to the newest release (or pass `--version` to pick one). The newest is [1.0.0-beta-8](/blog/releases/v1.0.0-beta-8); its release notes list what changed, how to migrate and the known issues. To remove SafeC, delete the install directory (`~/safec` by default) and the `# SafeC` block the installer added to your shell rc file.

@@ -23,7 +23,7 @@ SafeC is C, evolved: **compile-time memory safety** through regions, no garbage 
 
 <div class="hero-meta hero-release">
 
-Latest release: [SafeC 1.0.0-beta-7](/blog/releases/v1.0.0-beta-7) — web stack, async, GUI, audio, slices and compiler-checked ownership
+Latest release: [SafeC 1.0.0-beta-8](/blog/releases/v1.0.0-beta-8) — slices and const checked by the compiler, block-scoped defer, more of C, Linux arm64 and Intel Mac builds
 
 </div>
 :::
