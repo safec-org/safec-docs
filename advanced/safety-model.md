@@ -52,7 +52,7 @@ element, and a store through an unknown index may reach any element. Control
 flow is followed exactly: if/else, `switch` fallthrough, `match`, `?:` and
 `&&`/`||` (a free inside one operand only affects the outcomes where that
 operand ran), `break`/`continue`/`goto`/`return`/`try`, and `defer`/`errdefer`
-running at each return. Loops, and functions with labels, are iterated to a
+running wherever their block is left. Loops, and functions with labels, are iterated to a
 fixpoint, so a reset or free reaches code before it in the loop body on the
 next iteration, and code after the loop only through the exits it can take.
 `arena_free_to<R>(m)` invalidates exactly the references allocated after mark

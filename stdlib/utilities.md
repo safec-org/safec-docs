@@ -318,6 +318,8 @@ Signal numbers (POSIX values): `SIG_HUP()`, `SIG_INT()`, `SIG_QUIT()`, `SIG_ILL(
 
 `signal_handle` returns 0 on success and -1 for a signal that can't be caught; it does not hand back the previous handler (that may be one of the C library's `SIG_DFL`/`SIG_IGN` markers rather than a SafeC function). Use `signal_default` / `signal_ignore` to restore a disposition.
 
+Windows has only `SIG_INT`, `SIG_ILL`, `SIG_ABRT`, `SIG_FPE`, `SIG_SEGV` and `SIG_TERM`; `signal_handle` and `signal_raise` return -1 for the others. A handler is reset when its signal is delivered, so install it again. `signal_kill` on another process can only end it (`SIG_KILL`, `SIG_TERM`) or check that it exists (0), and `signal_pause` never returns.
+
 ---
 
 ## stdckdint — Checked Arithmetic {#stdckdint-checked-arithmetic}
@@ -430,7 +432,7 @@ struct TimeFields time_gmtime(long long t);         // UTC
 struct TimeFields time_localtime(long long t);
 long long time_mktime(const &TimeFields tm);        // local broken-down -> Unix seconds, -1 on error
 
-// strftime / strptime formats. time_format returns bytes written (0 on failure); time_parse returns 1 on success.
+// strftime / strptime formats. time_format returns bytes written (0 on failure); time_parse returns 1 on success (always 0 on Windows, which has no strptime).
 unsigned long time_format([]char buf, const &char fmt, const &TimeFields tm);
 int           time_parse(const &char s, const &char fmt, &TimeFields tm);
 

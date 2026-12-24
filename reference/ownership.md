@@ -36,7 +36,7 @@ struct Buf mk(int n);
 
 void ok(int c) {
     struct Buf b = mk(1);
-    defer b.drop();            // runs at every return below
+    defer b.drop();            // runs when the block ends, or a return leaves it
     if (c) return;
     use(&b);
 }

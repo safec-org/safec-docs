@@ -539,7 +539,7 @@ int main() {
   닿고, 루프 뒤의 코드에는 그 뒤에 올 수 있는 출구를 통해서만 닿습니다.
 
 `switch`의 fallthrough, `match`, `?:`, `&&`/`||`,
-`break`/`continue`/`goto`/`return`/`try`, 그리고 각 반환 지점에서 실행되는
+`break`/`continue`/`goto`/`return`/`try`, 그리고 블록을 벗어나는 지점마다 실행되는
 `defer`/`errdefer`도 마찬가지이며, arena reset뿐 아니라 힙 해제에도
 똑같이 적용됩니다. 리전을 reset하거나 전달받은 mark로 되감는 함수는 호출
 지점에서 호출자의 참조를 무효화합니다. [시간 안전성](/ko/advanced/safety-model#_2-temporal-safety)에

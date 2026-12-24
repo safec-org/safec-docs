@@ -181,7 +181,7 @@ it, same as real C.
 
 ## Defer {#defer}
 
-`defer` schedules a statement to execute when the enclosing scope exits, in LIFO (last-in, first-out) order. This is ideal for resource cleanup.
+`defer` schedules a statement to execute when the enclosing block exits, in LIFO (last-in, first-out) order. This is ideal for resource cleanup.
 
 ```c
 void process_file(const &char path) {
@@ -195,7 +195,36 @@ void process_file(const &char path) {
 }   // free(buf) runs first, then fclose(f)
 ```
 
-Deferred statements execute regardless of how the scope is exited -- whether by normal flow, `return`, or early exit.
+Deferred statements execute regardless of how the block is exited: by reaching its end, or by a `break`, `continue`, `goto`, `return` or failing [`try`](#try-operator) that leaves it.
+
+### Blocks and Loops {#defer-blocks}
+
+A `defer` belongs to the block it is written in, not to the function. It runs only if execution reached it, and in a loop it runs at the end of every pass:
+
+```c
+void read_all(int n) {
+    for (int i = 0; i < n; i = i + 1) {
+        int fd = open_part(i);
+        if (fd < 0) continue;          // nothing deferred yet in this pass
+        defer close(fd);               // runs at the end of this pass
+        if (!use_part(fd)) break;      // closes fd, then leaves the loop
+    }
+}
+```
+
+To clean up at the end of the function, write the `defer` in the function's own block and put the condition inside it:
+
+```c
+int fd = 0;
+if (path_given) fd = open_file();
+defer { if (path_given) close(fd); }   // runs when the function exits
+```
+
+The compiler rejects a `defer` that couldn't work:
+
+- as the whole body of an `if`, `else`, loop or match arm (`if (c) defer f();`): its block would end at once. Put it in braces with the code it covers;
+- with a `return`, `goto` or `try` in its body, or a `break` or `continue` that would leave the body;
+- when a `goto` jumps over it to a label where it would be in effect.
 
 ### Multiple Defers {#multiple-defers}
 
@@ -249,7 +278,9 @@ a successful one, or falling off the end of the function — runs every
 registered `defer`, but skips `errdefer`, as the names suggest. A
 `try`-propagated failure exit runs both: general cleanup (`defer`) still
 owes its work, on top of whatever error-specific cleanup (`errdefer`)
-was registered.
+was registered. Like a `defer`, an `errdefer` belongs to its block: it
+covers a `try` that fails in that block or in one nested in it, not one
+after the block has ended.
 
 ## Labeled Break and Continue {#labeled-break-and-continue}
 
