@@ -48,7 +48,7 @@ parts.drop();                         // always fine
 
 `StaticVec`, `StaticMap` and `BTree` keep their elements in place, so when those hold slices or references, or own something, `clear()` also zeroes the storage.
 
-`clear()` also ends what you took out of the container before it. Using a reference from `get()`, `at()`, `front()` or `peek()`, or a slice from `as_slice()`, after `clear()` is an error, as it is after a call that may grow the container:
+`clear()` also ends what you took out of the container before it. Using a reference from `get()`, `at()`, `front()`, `peek()` or `top()`, or a slice from `as_slice()`, after `clear()` is an error, as it is after a call that may grow the container:
 
 ```c
 &int first = v.at(0UL);
@@ -58,7 +58,7 @@ use(kept);
 use(*first);                          // error: the element is gone
 ```
 
-The compiler doesn't report this for `StaticVec`, `StaticMap` and `BTree` yet: there, don't use the old reference or slice yourself.
+For a `StaticVec` or `StaticMap`, the array underneath stays yours: using it directly after `clear()` is fine. The compiler doesn't report an old element when several containers share one array (`st[0..2]`, `st[2..4]`), or when the container uses a row of a multi-dimensional array, so take care there yourself.
 
 Two cases need more than `clear()`:
 
