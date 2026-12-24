@@ -23,7 +23,7 @@ SafeC는 진화한 C입니다. 리전을 통한 **컴파일 타임 메모리 안
 
 <div class="hero-meta hero-release">
 
-최신 릴리스: [SafeC 1.0.0-beta-9](/ko/blog/releases/v1.0.0-beta-9) — 컨테이너 안까지 추적하는 슬라이스, 크기를 모르는 배열의 버그 수정
+최신 릴리스: [SafeC 1.0.0-beta-10](/ko/blog/releases/v1.0.0-beta-10) — `clear()` 뒤에 컨테이너 원소를 쓰면 오류, 호출한 쪽과 따로 검사하는 제네릭 함수
 
 </div>
 :::

@@ -15,7 +15,7 @@ struct HashMap<int, long long> m = std::HashMap::new();  // K, V from the declar
 ```
 
 ::: tip 컨테이너 안을 가리키는 참조는 수명이 짧습니다
-`get()`/`front()`/`find()`가 반환하는 `?&T`는 컨테이너의 저장 공간 안을 가리킵니다. 이 참조는 원소를 옮기거나 버릴 수 있는 다음 호출 전까지만 유효합니다 — `Vec`의 성장(`push`, `insert`, `reserve`), 모든 `HashMap::insert`/`remove`, 해당 `List`/`BST` 노드의 제거, 또는 `free()`.
+`get()`/`front()`/`find()`가 반환하는 `?&T`는 컨테이너의 저장 공간 안을 가리킵니다. 이 참조는 원소를 옮기거나 버릴 수 있는 다음 호출 전까지만 유효합니다 — `Vec`의 성장(`push`, `insert`, `reserve`), 모든 `HashMap::insert`/`remove`, 해당 `List`/`BST` 노드의 제거, `clear()`, 또는 `free()`.
 :::
 
 ## 컨테이너는 원소를 소유합니다 {#ownership}
@@ -46,14 +46,24 @@ for (int i = 0; i < 3; i++) {
 parts.drop();                         // 언제나 가능
 ```
 
-`StaticVec`, `StaticMap`, `BTree`는 원소를 제자리에 보관하므로, 원소에 슬라이스나 참조가 있으면 `clear()`가 저장 공간을 0으로도 채웁니다.
+`StaticVec`, `StaticMap`, `BTree`는 원소를 제자리에 보관하므로, 원소에 슬라이스나 참조가 있거나 원소가 무언가를 소유하면 `clear()`가 저장 공간을 0으로도 채웁니다.
 
-`clear()` 전에 꺼낸 원소나 슬라이스(`get()`, `as_slice()`)는 그 뒤에 쓰면 안 됩니다. 컴파일러는 아직 이를 보고하지 않습니다.
+`clear()`를 부르면 그 전에 컨테이너에서 꺼낸 것도 끝납니다. `get()`, `at()`, `front()`, `peek()`, `top()`으로 얻은 참조나 `as_slice()`로 얻은 슬라이스를 `clear()` 뒤에 쓰면, 컨테이너가 커질 수 있는 호출 뒤에 쓸 때와 마찬가지로 오류입니다:
+
+```c
+&int first = v.at(0UL);
+int kept = *first;                    // 복사본은 계속 유효
+v.clear();
+use(kept);
+use(*first);                          // 오류: 원소가 이미 사라짐
+```
+
+`StaticVec`과 `StaticMap`이 쓰는 배열은 여전히 여러분의 것이므로, `clear()` 뒤에 배열을 직접 쓰는 것은 괜찮습니다. 여러 컨테이너가 배열 하나를 나눠 쓰거나(`st[0..2]`, `st[2..4]`) 다차원 배열의 한 행을 쓰는 컨테이너에서는 컴파일러가 예전 원소의 사용을 보고하지 않으니 직접 주의하세요.
 
 다음 두 경우에는 `clear()`만으로 부족합니다:
 
 - **배열의 일부(`st[0..2]`)를 쓰는 `StaticVec`이나 `StaticMap`:** 나머지를 다른 컨테이너가 쓸 수 있으므로 `clear()`를 불러도 검사를 통과하지 못합니다. 컨테이너마다 배열을 따로 주거나(`st[..]`), 배열과 컨테이너를 루프 안에서 선언하세요.
-- **직접 만든 컨테이너:** `clear()`가 길이만 되돌린다면 그 안에서 `std::elements_gone_(self.data)`(`std/mem.h`)도 호출하세요. 버퍼가 비었다고 검사에 알려 줄 뿐, 실행 시간에는 아무 일도 하지 않습니다.
+- **직접 만든 컨테이너:** `clear()`가 길이만 되돌린다면 그 안에서 `std::elements_gone_(self.data)`(`std/mem.h`)도 호출하세요. 버퍼가 비었고 그 안을 가리키던 참조가 끝났다고 검사에 알려 줄 뿐, 실행 시간에는 아무 일도 하지 않습니다.
 
 ## 개요 {#overview}
 

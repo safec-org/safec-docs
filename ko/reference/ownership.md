@@ -229,6 +229,7 @@ void Vec::clear() {
     if const (needs_drop(T)) {   // 평범한 데이터에서는 컴파일되지 않음
         for (unsigned long i = 0UL; i < self.len; i = i + 1UL) { unsafe { drop(self.data[i]); } }
     }
+    elements_gone_(self.data);   // 버퍼가 비었다고 수명 검사에 알림
     self.len = 0UL;
 }
 ```

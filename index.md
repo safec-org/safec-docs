@@ -23,7 +23,7 @@ SafeC is C, evolved: **compile-time memory safety** through regions, no garbage 
 
 <div class="hero-meta hero-release">
 
-Latest release: [SafeC 1.0.0-beta-9](/blog/releases/v1.0.0-beta-9) — slices followed through containers, and arrays of unknown size fixed
+Latest release: [SafeC 1.0.0-beta-10](/blog/releases/v1.0.0-beta-10) — no more use of a container's elements after `clear()`, and generic functions checked on their own
 
 </div>
 :::
