@@ -77,15 +77,15 @@ itself is fine but the arguments are not.
 Slices are checked like references: a slice of a local array can't be
 returned or stored where it outlives the array, and one taken from a
 container (`v.as_slice()`, `s.as_bytes()`) can't be used after the container
-may have grown or was dropped.
+may have grown or was dropped. Both are followed into containers too: see
+[Slices and references in a container](/stdlib/collections#borrowed-elements).
 
 Within this model the check is meant to be sound: a use-after-reset,
 use-after-free_to, use-after-free or double-free it doesn't report is a bug.
 The following are trusted, not checked:
 
-- Slices and references stored inside a container's elements, and a borrow
-  of a container held across a call to a function with no body that changes
-  the container.
+- A borrow of a container held across a call to a function with no body that
+  changes the container.
 - Calls through function pointers or `fn` values, the thread function a
   `spawn` starts, and functions with no body (`extern` declarations, C
   imports). They are assumed to free and reset nothing, to keep no pointer to
@@ -94,8 +94,9 @@ The following are trusted, not checked:
   extern.
 - Memory reached through a raw pointer, or through pointer indexing on a
   reference, inside `unsafe {}`. That covers the buffers of `std::Vec` and the
-  other std containers. Pointers stored there are not tracked, and every
-  pointer read back from there counts as live.
+  other std containers: a slice or reference stored there is checked against
+  the scope or container it came from, but not against `std::dealloc()` or an
+  arena reset. One read back from there counts as not freed.
 - Inside a function, distinct parameters (and globals) are assumed not to
   point to the same allocation unless the function itself makes them do so.
 

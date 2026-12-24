@@ -16,6 +16,7 @@ verbatim, beyond the core language described in [Types](/reference/types),
 | `union` | A tagged union, built with `U.field(v)` and read with `match` ([Unions](/reference/types#union-types)) |
 | Falling off the end of an `int` function | An error, except in `main` |
 | `const int n = 4; int a[n];` in a function | A [variable-length array](#variable-length-arrays), so `unsafe` only; use a literal, an enumerator or `const fn` |
+| `int a[];` at file scope (one element in C) | An error: give it a size, or declare it `extern` |
 | `int m[2][2] = {1, 2, 3, 4}` | Nested braces are required: `{{1, 2}, {3, 4}}` |
 | `long double`, `typedef int f(int);` | Not supported |
 
@@ -225,3 +226,6 @@ int sum_vla(int n) {
     return total;
 }
 ```
+
+The compiler doesn't know a VLA's length, so slicing one needs an end:
+`arr[0..n]`, not `arr[..]`.
