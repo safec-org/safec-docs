@@ -33,8 +33,8 @@ env:
   # SafeC commit with the std the generator and client build against
   # (std/dir, std/path, std/serial/markdown extensions, std/wasm DOM + runtime,
   # and 'safeguard doc' for the std API reference under /api/): the
-  # 1.0.0-beta-8 release (PR #93).
-  SAFEC_REF: ${{ inputs.safec_ref || '462e59071fed82a0693d80a1cb5c79f23a26e949' }}
+  # 1.0.0-beta-8 release (PRs #93 and #94).
+  SAFEC_REF: ${{ inputs.safec_ref || '6b739eb1fbfbdf94f13e1b2813b87d90e90b1741' }}
 
 jobs:
   build:
