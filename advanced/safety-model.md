@@ -77,7 +77,7 @@ itself is fine but the arguments are not.
 Slices are checked like references: a slice of a local array can't be
 returned or stored where it outlives the array, and one taken from a
 container (`v.as_slice()`, `s.as_bytes()`) can't be used after the container
-may have grown or was dropped. Both are followed into containers too: see
+may have grown, or was cleared or dropped. Both are followed into containers too: see
 [Slices and references in a container](/stdlib/collections#borrowed-elements).
 
 Within this model the check is meant to be sound: a use-after-reset,

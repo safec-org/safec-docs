@@ -229,6 +229,7 @@ void Vec::clear() {
     if const (needs_drop(T)) {   // compiled out for plain data
         for (unsigned long i = 0UL; i < self.len; i = i + 1UL) { unsafe { drop(self.data[i]); } }
     }
+    elements_gone_(self.data);   // tells the lifetime checks that the buffer is empty
     self.len = 0UL;
 }
 ```

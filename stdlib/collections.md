@@ -15,7 +15,7 @@ struct HashMap<int, long long> m = std::HashMap::new();  // K, V from the declar
 ```
 
 ::: tip References into a container are short-lived
-A `?&T` returned by `get()`/`front()`/`find()` points into the container's storage. It stays valid until the next call that can move or drop elements — growing a `Vec` (`push`, `insert`, `reserve`), any `HashMap::insert`/`remove`, removing that `List`/`BST` node, or `free()`.
+A `?&T` returned by `get()`/`front()`/`find()` points into the container's storage. It stays valid until the next call that can move or drop elements — growing a `Vec` (`push`, `insert`, `reserve`), any `HashMap::insert`/`remove`, removing that `List`/`BST` node, `clear()`, or `free()`.
 :::
 
 ## Containers own their elements {#ownership}
@@ -46,14 +46,24 @@ for (int i = 0; i < 3; i++) {
 parts.drop();                         // always fine
 ```
 
-`StaticVec`, `StaticMap` and `BTree` keep their elements in place, so when those hold slices or references, `clear()` also zeroes the storage.
+`StaticVec`, `StaticMap` and `BTree` keep their elements in place, so when those hold slices or references, or own something, `clear()` also zeroes the storage.
 
-An element or slice you took out before `clear()` (`get()`, `as_slice()`) must not be used after it. The compiler doesn't report that yet.
+`clear()` also ends what you took out of the container before it. Using a reference from `get()`, `at()`, `front()` or `peek()`, or a slice from `as_slice()`, after `clear()` is an error, as it is after a call that may grow the container:
+
+```c
+&int first = v.at(0UL);
+int kept = *first;                    // a copy stays valid
+v.clear();
+use(kept);
+use(*first);                          // error: the element is gone
+```
+
+The compiler doesn't report this for `StaticVec`, `StaticMap` and `BTree` yet: there, don't use the old reference or slice yourself.
 
 Two cases need more than `clear()`:
 
 - **`StaticVec` or `StaticMap` over part of an array** (`st[0..2]`): `clear()` doesn't satisfy the check, because another container may use the rest. Give each its own array (`st[..]`), or declare the array and the container inside the loop.
-- **Your own container:** if its `clear()` only resets a length, also call `std::elements_gone_(self.data)` there (`std/mem.h`). It tells the check that the buffer is empty, and does nothing at run time.
+- **Your own container:** if its `clear()` only resets a length, also call `std::elements_gone_(self.data)` there (`std/mem.h`). It tells the check that the buffer is empty and that references into it have ended, and does nothing at run time.
 
 ## Overview {#overview}
 
